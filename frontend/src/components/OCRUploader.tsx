@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import type { ChangeEvent } from "react";
+import ReaderPage from "./ReaderPage";
+
 const OCRUploader: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [ocrResult, setOcrResult] = useState<string>("");
@@ -39,8 +41,8 @@ const OCRUploader: React.FC = () => {
       if (!response.ok) {
         throw new Error(data.detail || "Something went wrong");
       }
-
-      setOcrResult(data.result);
+      const text = data.result_markdown ?? data.result ?? "";
+      setOcrResult(text);
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Unknown error occurred";
@@ -50,24 +52,7 @@ const OCRUploader: React.FC = () => {
     }
   };
 
-  const highlightMatches = (text: string, keyword: string) => {
-    if (!keyword) return text;
-
-    const regex = new RegExp(`(${keyword})`, "gi");
-
-    return text.split(regex).map((part, index) =>
-      part.toLowerCase() === keyword.toLowerCase() ? (
-        <mark
-          key={index}
-          style={{ backgroundColor: "#ffe58f", padding: "0 2px" }}
-        >
-          {part}
-        </mark>
-      ) : (
-        part
-      )
-    );
-  };
+  
 
   return (
     <div style={{ maxWidth: "800px", margin: "2rem auto", padding: "1rem" }}>
@@ -83,42 +68,11 @@ const OCRUploader: React.FC = () => {
         {loading ? "Analyzing..." : "Upload and Analyze"}
       </button>
 
-      {error && <p style={{ color: "red", marginTop: "1ren" }}>{error}</p>}
+      {error && <p style={{ color: "red", marginTop: "1rem" }}>{error}</p>}
 
+     
       {ocrResult && (
-        <>
-          <input
-            type="text"
-            placeholder="Search in text..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "0.75rem",
-              fontSize: "1rem",
-              marginTop: "2rem",
-              marginBottom: "1rem",
-              borderRadius: "6px",
-              border: "1px solid #ccc",
-            }}
-          />
-          <div
-            style={{
-              whiteSpace: "pre-wrap",
-              background: "#f9f9f9",
-              marginTop: "2rem",
-              padding: "1rem",
-              borderRadius: "6px",
-              height: "400px",
-              overflowY: "auto",
-              color: "#000000",
-              border: "1px solid #ccc",
-              lineHeight: "1.6",
-            }}
-          >
-            {highlightMatches(ocrResult, searchTerm)}
-          </div>
-        </>
+        <ReaderPage markdown={ocrResult}/>
       )}
     </div>
   );

@@ -15,7 +15,7 @@ async def analyze_pdf(file: UploadFile = File(...)):
         contents = await file.read()
         mime_type = file.content_type
         result = run_mistral_ocr(contents, mime_type)
-        return JSONResponse(content={"result": result})
+        return JSONResponse(content= result)
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": str(e)})
     
